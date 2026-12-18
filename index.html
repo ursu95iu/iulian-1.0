@@ -91,6 +91,19 @@ button,input,textarea{font:inherit}
   #home .cards .count{top:6px;right:6px;min-width:26px;height:26px;font-size:14px}
   #home .cards .meta-label{font-size:9px}
 }
+
+/* Organizarea concertelor */
+.card.teal{background:linear-gradient(135deg,#c7f4e9,#e9fbf8)}
+.org-item{display:block;width:100%;text-align:left;background:#f7faf9;border:1px solid #dfeae6;border-radius:21px;padding:16px;margin-bottom:11px;cursor:pointer;color:#18252a}
+.org-item:focus-visible{outline:3px solid #2aab9c;outline-offset:2px}
+.org-name{font-weight:850;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.org-details{display:grid;gap:8px;margin-top:12px}
+.org-detail{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.org-detail strong{color:#536474;display:block;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.org-detail span{white-space:pre-wrap}
+.org-form-label{display:block;margin:13px 2px 6px;color:#48586b;font-size:13px;font-weight:750}
+.org-textarea{width:100%;min-height:80px;border:1px solid #dfe4ea;border-radius:16px;background:#f5f7f9;padding:13px 14px;font-size:16px;font-family:inherit;line-height:1.4;resize:vertical;outline:none}
+.org-textarea:focus,.org-input:focus{border-color:#2aab9c;box-shadow:0 0 0 3px rgba(42,171,156,.12)}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -122,6 +135,7 @@ button,input,textarea{font:inherit}
       <button class="card purple" onclick="showPage('printing')"><div class="card-icon">🖨️</div><div><h2>3D PRINTING</h2><p>Comenzi · Stoc · Taskuri · Vânzări</p></div><div class="card-meta"><span id="homePrintingCount" class="count" style="color:var(--purple-strong)">0</span><span class="meta-label">comenzi active</span><span class="chev">›</span></div></button>
       <button class="card yellow" onclick="showPage('ideas')"><div class="card-icon">💡</div><div><h2>IDEAS</h2><p>Notează rapid ideile care apar în orice moment</p></div><div class="card-meta"><span id="homeIdeasCount" class="count">0</span><span class="meta-label">idei</span><span class="chev">›</span></div></button>
       <button class="card gray" onclick="showPage('personal')"><div class="card-icon">👤</div><div><h2>PERSONAL</h2><p>În dezvoltare · Spațiu personal</p></div><div class="card-meta"><span id="homePersonalCount" class="count" style="color:var(--gray-strong)">0</span><span class="meta-label">elemente</span><span class="chev">›</span></div></button>
+      <button class="card teal" onclick="showPage('organization')"><div class="card-icon">🗂️</div><div><h2>ORGANIZARE</h2><p>Concerte · Contract · Sunet · Participanți</p></div><div class="card-meta"><span id="homeOrganizationCount" class="count" style="color:#117e72">0</span><span class="meta-label">concerte de gestionat</span><span class="chev">›</span></div></button>
     </div>
   </section>
 
@@ -171,6 +185,14 @@ button,input,textarea{font:inherit}
     </div>
   </section>
 
+  <section id="organization" class="view">
+    <div class="backbar"><button class="back" onclick="home()" aria-label="Înapoi">‹</button><div class="page-title">🗂️ Organizare</div></div>
+    <div class="section">
+      <div class="section-title"><h3>Concerte de organizat</h3><button class="plus" type="button" onclick="openOrgEventForm()" aria-label="Adaugă concert" title="Adaugă concert">+</button></div>
+      <div id="organizationList"></div>
+    </div>
+  </section>
+
   <section id="personal" class="view">
     <div class="backbar"><button class="back" onclick="home()">‹</button><div class="page-title">👤 Personal</div></div>
     <div style="min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center">
@@ -185,6 +207,23 @@ button,input,textarea{font:inherit}
     <div class="section"><div class="section-title"><h3>Recente</h3></div><div id="ideaList"></div></div>
   </section>
 </main>
+
+<div id="organizationOverlay" class="overlay" onclick="overlayBg(event,'organizationOverlay')"><div class="sheet">
+  <div class="sheet-head"><h3 id="orgFormTitle">Concert de organizat</h3><button class="close" type="button" onclick="closeOverlay('organizationOverlay')" aria-label="Închide">×</button></div>
+  <input type="hidden" id="orgEditId">
+  <label class="org-form-label" for="orgName">1. Denumire</label>
+  <input id="orgName" class="searchbox org-input" maxlength="300" placeholder="Denumirea concertului">
+  <label class="org-form-label" for="orgLocation">2. Locație</label>
+  <input id="orgLocation" class="searchbox org-input" placeholder="Oraș, sală, adresă">
+  <label class="org-form-label" for="orgContract">3. Contract</label>
+  <textarea id="orgContract" class="org-textarea" placeholder="Stadiul contractului, responsabil, detalii..."></textarea>
+  <label class="org-form-label" for="orgSound">4. Sunet</label>
+  <textarea id="orgSound" class="org-textarea" placeholder="Sonorizare, echipă tehnică, rider, detalii..."></textarea>
+  <label class="org-form-label" for="orgParticipants">5. Cine participă</label>
+  <textarea id="orgParticipants" class="org-textarea" placeholder="Muzicieni, echipă, organizatori..."></textarea>
+  <button class="save" id="orgSaveButton" type="button" onclick="saveOrgEvent()">SALVEAZĂ</button>
+  <button class="save" id="orgDeleteButton" style="display:none;background:#e9343f" type="button" onclick="deleteOrgEvent()">ȘTERGE CONCERTUL</button>
+</div></div>
 
 <div id="todoOverlay" class="overlay" onclick="overlayBg(event,'todoOverlay')"><div class="sheet">
   <div class="sheet-head"><h3 id="todoFormTitle">Task nou</h3><button class="close" onclick="closeOverlay('todoOverlay')">×</button></div>
@@ -260,9 +299,9 @@ async function initCloud(){
  cloudReady=!!session;
  document.getElementById('cloudPanel').style.display=cloudReady?'none':'block';
  if(cloudReady){
-   await migrateLocalIdeas();await Promise.all([loadConcerts(),loadTransferPeople(),loadTransferPayments(),loadPatents(),loadMusicEvents(),loadReceivables(),loadMouthpieceStock(),loadPrintingOrders(),loadAmtapData(),loadPersonalCounter(),loadIdeas(),loadTodos()]);
+   await migrateLocalIdeas();await Promise.all([loadConcerts(),loadTransferPeople(),loadTransferPayments(),loadPatents(),loadMusicEvents(),loadReceivables(),loadMouthpieceStock(),loadPrintingOrders(),loadAmtapData(),loadPersonalCounter(),loadIdeas(),loadTodos(),loadOrgEvents()]);
  } else {
-   concertCache=[];patentCache=[];amtapExamCache=[];amtapStudentCache=[];amtapPieceCache=[];ideaCache=[];todoCache=[];renderTodos();renderConcerts();renderPatents();renderAmtapExams();renderAmtapStudents();renderIdeas();
+   concertCache=[];patentCache=[];amtapExamCache=[];amtapStudentCache=[];amtapPieceCache=[];ideaCache=[];todoCache=[];orgCache=[];renderOrgEvents();renderTodos();renderConcerts();renderPatents();renderAmtapExams();renderAmtapStudents();renderIdeas();
  }
 }
 async function connectCloud(){
@@ -295,6 +334,7 @@ function updateHomeCounts(){
  set('homeAmtapCount',upcomingExams);
  const month=today.getMonth(),year=today.getFullYear();set('homeMusicCount',musicEventCache.filter(x=>{const d=new Date(x.event_date+'T12:00:00');return d.getMonth()===month&&d.getFullYear()===year}).length);
  set('homePrintingCount',printingOrderCache.filter(x=>(x.status||'active')==='active').length);
+ set('homeOrganizationCount',orgCache.length);
  set('homePersonalCount',personalCount);
  set('homeIdeasCount',ideaCache.length);
 }
@@ -523,7 +563,7 @@ async function deletePiece(){
 const roMonths=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const roDays=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'];
 function setDate(){const d=new Date(); document.getElementById('todayDate').textContent=`${roDays[d.getDay()]}, ${d.getDate()} ${roMonths[d.getMonth()]} ${d.getFullYear()}`}
-function showPage(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id==='ideas'){if(cloudReady)loadIdeas();else renderIdeas();setTimeout(()=>document.getElementById('ideaText').focus(),120)}if(id==='amtap'&&cloudReady)loadAmtapData();if(id==='personal'&&cloudReady)loadPersonalCounter();if(id==='todo'){if(cloudReady)loadTodos();else renderTodos()}}
+function showPage(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id==='ideas'){if(cloudReady)loadIdeas();else renderIdeas();setTimeout(()=>document.getElementById('ideaText').focus(),120)}if(id==='amtap'&&cloudReady)loadAmtapData();if(id==='personal'&&cloudReady)loadPersonalCounter();if(id==='todo'){if(cloudReady)loadTodos();else renderTodos()}if(id==='organization'){if(cloudReady)loadOrgEvents();else renderOrgEvents()}}
 function home(){showPage('home')}
 function openSearch(){document.getElementById('searchOverlay').classList.add('open');setTimeout(()=>document.getElementById('searchInput').focus(),100);doSearch('')}
 function openAttention(){renderAttention();document.getElementById('attentionOverlay').classList.add('open')}
@@ -535,6 +575,7 @@ const searchData=[
  ['Concerte','Concerte · Venituri · Proiecte','music'],
  ['3D Printing','Comenzi · Stoc · Taskuri','printing'],
  ['Personal','Spațiu personal','personal'],
+ ['Organizare','Concerte · Contract · Sunet · Participanți','organization'],
  ['TO DO LIST','Taskuri · De făcut · Finalizate','todo'],
  ['Ideas','Note rapide','ideas']
 ];
@@ -677,6 +718,71 @@ async function deleteTodo(){
  if(error)return alert('Nu s-a șters taskul: '+error.message);
  if(!data||data.length!==1)return alert('Ștergerea nu a fost confirmată.');
  todoCache=todoCache.filter(t=>String(t.id)!==String(id));closeOverlay('todoOverlay');renderTodos();
+}
+
+
+let orgCache=[];
+async function loadOrgEvents(){
+ if(!cloudReady){orgCache=[];renderOrgEvents();return}
+ const {data,error}=await sb.from('organization_events').select('*').order('created_at',{ascending:false});
+ if(error){alert('Nu s-au încărcat concertele din Organizare: '+error.message);return}
+ orgCache=data||[];renderOrgEvents();
+}
+function renderOrgEvents(){
+ const el=document.getElementById('organizationList');
+ if(!el)return;
+ const count=document.getElementById('homeOrganizationCount');if(count)count.textContent=orgCache.length;
+ if(!orgCache.length){el.innerHTML='<div class="empty">Niciun concert adăugat. Apasă + pentru a începe organizarea.</div>';return}
+ const detail=(label,value)=>'<div class="org-detail"><strong>'+label+'</strong><span>'+escapeHtml(String(value||'De completat'))+'</span></div>';
+ el.innerHTML=orgCache.map(x=>'<button class="org-item" type="button" onclick="openOrgEventForm(\''+x.id+'\')" aria-label="Editează concertul '+escapeHtml(String(x.name))+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="org-name">'+escapeHtml(String(x.name))+'</div><span class="chev" aria-hidden="true">›</span></div><div class="org-details">'+detail('Locație',x.location)+detail('Contract',x.contract_info)+detail('Sunet',x.sound_info)+detail('Cine participă',x.participants)+'</div></button>').join('');
+}
+function openOrgEventForm(id){
+ const x=id==null?null:orgCache.find(e=>String(e.id)===String(id));
+ if(id!=null&&!x)return alert('Concertul nu a fost găsit. Reîncarcă pagina.');
+ document.getElementById('orgEditId').value=x?x.id:'';
+ document.getElementById('orgName').value=x?x.name:'';
+ document.getElementById('orgLocation').value=x?x.location:'';
+ document.getElementById('orgContract').value=x?x.contract_info:'';
+ document.getElementById('orgSound').value=x?x.sound_info:'';
+ document.getElementById('orgParticipants').value=x?x.participants:'';
+ document.getElementById('orgFormTitle').textContent=x?'Editează concertul':'Concert de organizat';
+ document.getElementById('orgDeleteButton').style.display=x?'block':'none';
+ document.getElementById('organizationOverlay').classList.add('open');
+ setTimeout(()=>document.getElementById('orgName').focus(),100);
+}
+async function saveOrgEvent(){
+ if(!cloudReady)return needCloud();
+ const id=document.getElementById('orgEditId').value;
+ const payload={
+  name:document.getElementById('orgName').value.trim(),
+  location:document.getElementById('orgLocation').value.trim(),
+  contract_info:document.getElementById('orgContract').value.trim(),
+  sound_info:document.getElementById('orgSound').value.trim(),
+  participants:document.getElementById('orgParticipants').value.trim(),
+  updated_at:new Date().toISOString()
+ };
+ if(!payload.name)return alert('Completează denumirea concertului.');
+ const btn=document.getElementById('orgSaveButton');btn.disabled=true;
+ try{
+  const query=id?sb.from('organization_events').update(payload).eq('id',id):sb.from('organization_events').insert(payload);
+  const {data,error}=await query.select('*').single();
+  if(error)return alert('Concertul nu a fost salvat: '+error.message);
+  if(id)orgCache=orgCache.map(x=>String(x.id)===String(id)?data:x);else orgCache.unshift(data);
+  closeOverlay('organizationOverlay');renderOrgEvents();
+ }finally{btn.disabled=false}
+}
+async function deleteOrgEvent(){
+ if(!cloudReady)return needCloud();
+ const id=document.getElementById('orgEditId').value;
+ if(!id||!confirm('Ștergi definitiv concertul din Organizare?'))return;
+ const btn=document.getElementById('orgDeleteButton');btn.disabled=true;
+ try{
+  const {data,error}=await sb.from('organization_events').delete().eq('id',id).select('id');
+  if(error)return alert('Nu s-a șters concertul: '+error.message);
+  if(!data||data.length!==1)return alert('Ștergerea nu a fost confirmată.');
+  orgCache=orgCache.filter(x=>String(x.id)!==String(id));
+  closeOverlay('organizationOverlay');renderOrgEvents();
+ }finally{btn.disabled=false}
 }
 
 function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
