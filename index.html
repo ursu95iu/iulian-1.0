@@ -221,6 +221,8 @@ button,input,textarea{font:inherit}
   <textarea id="orgSound" class="org-textarea" placeholder="Sonorizare, echipă tehnică, rider, detalii..."></textarea>
   <label class="org-form-label" for="orgParticipants">5. Cine participă</label>
   <textarea id="orgParticipants" class="org-textarea" placeholder="Muzicieni, echipă, organizatori..."></textarea>
+  <label class="org-form-label" for="orgPromotion">6. Promovare</label>
+  <textarea id="orgPromotion" class="org-textarea" placeholder="Cine se ocupă de promovare și cât: implicare, buget, responsabilități..."></textarea>
   <button class="save" id="orgSaveButton" type="button" onclick="saveOrgEvent()">SALVEAZĂ</button>
   <button class="save" id="orgDeleteButton" style="display:none;background:#e9343f" type="button" onclick="deleteOrgEvent()">ȘTERGE CONCERTUL</button>
 </div></div>
@@ -734,7 +736,7 @@ function renderOrgEvents(){
  const count=document.getElementById('homeOrganizationCount');if(count)count.textContent=orgCache.length;
  if(!orgCache.length){el.innerHTML='<div class="empty">Niciun concert adăugat. Apasă + pentru a începe organizarea.</div>';return}
  const detail=(label,value)=>'<div class="org-detail"><strong>'+label+'</strong><span>'+escapeHtml(String(value||'De completat'))+'</span></div>';
- el.innerHTML=orgCache.map(x=>'<button class="org-item" type="button" onclick="openOrgEventForm(\''+x.id+'\')" aria-label="Editează concertul '+escapeHtml(String(x.name))+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="org-name">'+escapeHtml(String(x.name))+'</div><span class="chev" aria-hidden="true">›</span></div><div class="org-details">'+detail('Locație',x.location)+detail('Contract',x.contract_info)+detail('Sunet',x.sound_info)+detail('Cine participă',x.participants)+'</div></button>').join('');
+ el.innerHTML=orgCache.map(x=>'<button class="org-item" type="button" onclick="openOrgEventForm(\''+x.id+'\')" aria-label="Editează concertul '+escapeHtml(String(x.name))+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="org-name">'+escapeHtml(String(x.name))+'</div><span class="chev" aria-hidden="true">›</span></div><div class="org-details">'+detail('Locație',x.location)+detail('Contract',x.contract_info)+detail('Sunet',x.sound_info)+detail('Cine participă',x.participants)+detail('Promovare',x.promotion_info)+'</div></button>').join('');
 }
 function openOrgEventForm(id){
  const x=id==null?null:orgCache.find(e=>String(e.id)===String(id));
@@ -745,6 +747,7 @@ function openOrgEventForm(id){
  document.getElementById('orgContract').value=x?x.contract_info:'';
  document.getElementById('orgSound').value=x?x.sound_info:'';
  document.getElementById('orgParticipants').value=x?x.participants:'';
+ document.getElementById('orgPromotion').value=x?(x.promotion_info||''):'';
  document.getElementById('orgFormTitle').textContent=x?'Editează concertul':'Concert de organizat';
  document.getElementById('orgDeleteButton').style.display=x?'block':'none';
  document.getElementById('organizationOverlay').classList.add('open');
@@ -759,6 +762,7 @@ async function saveOrgEvent(){
   contract_info:document.getElementById('orgContract').value.trim(),
   sound_info:document.getElementById('orgSound').value.trim(),
   participants:document.getElementById('orgParticipants').value.trim(),
+  promotion_info:document.getElementById('orgPromotion').value.trim(),
   updated_at:new Date().toISOString()
  };
  if(!payload.name)return alert('Completează denumirea concertului.');
